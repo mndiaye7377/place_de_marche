@@ -2,7 +2,7 @@ package model;
 
 import java.math.BigDecimal;
 
-public class Produit {
+public class Boutique {
     private long id;
     private String nom;
     private String description;
@@ -10,7 +10,7 @@ public class Produit {
     private StatutBoutique statut;
     private BigDecimal tauxCommission;
 
-    public Produit(long id,String nom,String description,String coordonneesReversement,StatutBoutique statut, BigDecimal tauxCommission ){
+    public Boutique(long id,String nom,String description,String coordonneesReversement,StatutBoutique statut, BigDecimal tauxCommission ){
         this.id = id;
         this.nom = nom;
         this.description = description;
