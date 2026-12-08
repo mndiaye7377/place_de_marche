@@ -5,16 +5,20 @@ public class Utilisateur {
     private String nom;
     private String email;
     private String motDePasseHash;
+    private String sel;
+    private String telephone;
     private Role role;
 
     public Utilisateur() {
     }
 
-    public Utilisateur(Long id, String nom, String email, String motDePasseHash, Role role) {
+    public Utilisateur(Long id, String nom, String email, String motDePasseHash, String sel, String telephone, Role role) {
         this.id = id;
         this.nom = nom;
         this.email = email;
         this.motDePasseHash = motDePasseHash;
+        this.sel = sel;
+        this.telephone = telephone;
         this.role = role;
     }
 
@@ -48,6 +52,22 @@ public class Utilisateur {
 
     public void setMotDePasseHash(String motDePasseHash) {
         this.motDePasseHash = motDePasseHash;
+    }
+
+    public String getSel() {
+        return sel;
+    }
+
+    public void setSel(String sel) {
+        this.sel = sel;
+    }
+
+    public String getTelephone() {
+        return telephone;
+    }
+
+    public void setTelephone(String telephone) {
+        this.telephone = telephone;
     }
 
     public Role getRole() {
