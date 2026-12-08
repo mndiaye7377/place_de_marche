@@ -1,5 +1,6 @@
-package sn.isep.marche.model;
 
+
+package sn.isep.marche.model;
 import java.math.BigDecimal;
 
 public class Boutique {

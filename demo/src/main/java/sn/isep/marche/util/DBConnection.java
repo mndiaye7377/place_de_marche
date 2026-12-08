@@ -1,4 +1,4 @@
-package util;
+package sn.isep.marche.util;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
