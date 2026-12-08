@@ -1,4 +1,6 @@
-package model;
+package sn.isep.marche.model;
+
+
 
 import java.math.BigDecimal;
 import java.util.ArrayList;

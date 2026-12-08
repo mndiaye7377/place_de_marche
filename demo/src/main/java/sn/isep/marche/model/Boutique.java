@@ -1,4 +1,4 @@
-package model;
+package sn.isep.marche.model;
 
 import java.math.BigDecimal;
 
@@ -13,7 +13,8 @@ public class Boutique {
     public Boutique() {
     }
 
-    public Boutique(Long id, String nom, String description, String coordonneesReversement, StatutBoutique statut, BigDecimal tauxCommission) {
+    public Boutique(Long id, String nom, String description, String coordonneesReversement,
+                    StatutBoutique statut, BigDecimal tauxCommission) {
         this.id = id;
         this.nom = nom;
         this.description = description;

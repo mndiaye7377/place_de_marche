@@ -1,4 +1,4 @@
-package model;
+package sn.isep.marche.model;
 
 public class Adresse {
     private long id;

@@ -1,4 +1,5 @@
-package model;
+package sn.isep.marche.model;
+
 
 public class Categorie {
     private long id;
