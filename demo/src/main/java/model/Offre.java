@@ -14,11 +14,11 @@ public class Offre {
 
     public int stockDisponible(){
         //on suppose que c'est le stock restant
-        return (stockPhysique-stockReserver);
+        return (stockPhysique-stockReserve);
     }
 
     public void reserver(int q){
-        stockReserver+=q;
+        stockReserve+=q;
     }
 
     public void liberer(int q){
