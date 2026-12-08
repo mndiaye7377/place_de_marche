@@ -1,4 +1,4 @@
-package sn.isep.marche.model;
+package model;
 
 
 public class Categorie {
