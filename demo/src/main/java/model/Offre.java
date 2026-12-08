@@ -12,6 +12,19 @@ public class Offre {
     private boolean active;
     private int seuilAlerte;
 
+    public int stockDisponible(){
+        //on suppose que c'est le stock restant
+        return (stockPhysique-stockReserver);
+    }
+
+    public void reserver(int q){
+        stockReserver+=q;
+    }
+
+    public void liberer(int q){
+        stockReserve-=q;
+    }
+
     public Offre(long id, BigDecimal prix,int stockPhysique, int stockReserve,Etat etat, int version,boolean active, int seuilAlerte) {
 
         this.id = id;
