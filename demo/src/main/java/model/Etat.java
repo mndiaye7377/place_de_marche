@@ -1,7 +1,9 @@
 package model;
 
-    public enum Etat {
-        DISPONIBLE,
-        INDISPONIBLE,
-        EPUISE
-    }
+
+
+public enum Etat {
+    DISPONIBLE,
+    INDISPONIBLE,
+    EPUISE
+}

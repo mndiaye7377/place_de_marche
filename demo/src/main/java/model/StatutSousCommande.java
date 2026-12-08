@@ -1,10 +1,10 @@
-package sn.isep.marche.model;
+package model;
 
 
 
-public enum StatutCommande {
+public enum StatutSousCommande {
     EN_ATTENTE,
-    PAYEE,
+    CONFIRMEE,
     EN_PREPARATION,
     EXPEDIEE,
     LIVREE,

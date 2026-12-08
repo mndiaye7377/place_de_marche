@@ -1,69 +1,73 @@
 package model;
 
+
+
 import java.math.BigDecimal;
 
 public class Offre {
     private long id;
     private BigDecimal prix;
-    private int stockPhysique;
+    public int stockPhysique;
     private int stockReserve;
-    private Etat etat;
-    private int version;
-    private boolean active;
-    private int seuilAlerte;
+    public Etat etat;
+    public int version;
 
-    public int stockDisponible(){
-        //on suppose que c'est le stock restant
-        return (stockPhysique-stockReserve);
+    public Offre() {
     }
 
-    public void reserver(int q){
-        stockReserve+=q;
-    }
-
-    public void liberer(int q){
-        stockReserve-=q;
-    }
-
-    public Offre(long id, BigDecimal prix,int stockPhysique, int stockReserve,Etat etat, int version,boolean active, int seuilAlerte) {
-
-        this.id = id;
-        this.prix = prix;
-        this.stockPhysique = stockPhysique;
-        this.stockReserve = stockReserve;
-        this.etat = etat;
-        this.version = version;
-        this.active = active;
-        this.seuilAlerte = seuilAlerte;
-    }
-
-    public long getId(){
+    public long getId() {
         return id;
     }
 
-    public BigDecimal getPrix(){
+    public void setId(long id) {
+        this.id = id;
+    }
+
+    public BigDecimal getPrix() {
         return prix;
     }
 
-    public int getStockPhysique(){
+    public void setPrix(BigDecimal prix) {
+        this.prix = prix;
+    }
+
+    public int getStockPhysique() {
         return stockPhysique;
     }
 
-    public int getStockReserve(){
+    public void setStockPhysique(int stockPhysique) {
+        this.stockPhysique = stockPhysique;
+    }
+
+    public int getStockReserve() {
         return stockReserve;
     }
 
-    public int getVersion(){
+    public void setStockReserve(int stockReserve) {
+        this.stockReserve = stockReserve;
+    }
+
+    public int getStockphysique() {
+        return stockPhysique;
+    }
+
+    public void setStockphysique(int stockPhysique) {
+        this.stockPhysique = stockPhysique;
+    }
+
+    public Etat getEtat() {
+        return etat;
+    }
+
+    public void setEtat(Etat etat) {
+        this.etat = etat;
+    }
+
+    public int getVersion() {
         return version;
     }
 
-    public boolean getActive(){
-        return active;
+    public void setVersion(int version) {
+        this.version = version;
     }
-
-    public int getSeuilleAlerte(){
-        return seuilAlerte;
-    }
-
 }
-
