@@ -1,6 +1,4 @@
-package model;
-
-
+package sn.isep.marche.model;
 public class Utilisateur {
     private Long id;
     private String nom;

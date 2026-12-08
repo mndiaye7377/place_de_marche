@@ -1,4 +1,6 @@
-package model;
+package sn.isep.marche.model;
+
+
 
 public enum StatutSousCommande {
     EN_ATTENTE,
