@@ -10,4 +10,8 @@ public class LignePanier {
     public int getQuanttite(){
         return quantite;
     }
+
+    public void setQuantite(int quantite){
+        this.quantite = quantite;
+    }
 }
