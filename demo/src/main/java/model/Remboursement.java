@@ -18,11 +18,23 @@ public class Remboursement {
         return id;
     }
 
+    public void setId(long id){
+        this.id = id;
+    }
+
     public BigDecimal getMontant(){
         return montant;
     }
 
+    public void setMontant(BigDecimal montant){
+        this.montant = montant;
+    }
+
     public LocalDateTime getDateRemboursement(){
         return dateRemboursement;
+    }
+
+    public void setDateRemboursement(LocalDateTime dateRemboursement){
+        this.dateRemboursement = dateRemboursement;
     }
 }
