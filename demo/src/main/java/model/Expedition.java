@@ -15,11 +15,23 @@ public class Expedition {
         return id;
     }
 
+    public void setId(long id){
+        this.id = id;
+    }
+
     public String getTransporteur(){
         return transporteur;
     }
 
+    public void setTransporteur(String transporteur){
+        this.transporteur = transporteur;
+    }
+
     public String getNumeroSuivi(){
         return numeroSuivi;
+    }
+
+    public void setNumeroSuivi(String numeroSuivi){
+        this.numeroSuivi = numeroSuivi;
     }
 }
