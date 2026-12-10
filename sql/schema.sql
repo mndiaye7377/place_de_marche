@@ -84,7 +84,7 @@ CREATE TABLE Offre (
 
 CREATE TABLE MouvementStock (
     idMouvement     BIGINT PRIMARY KEY AUTO_INCREMENT,
-    typeMouvement   VARCHAR(20) NOT NULL,                 -- ENTREE, SORTIE, RESERVATION...
+    typeMouvement   VARCHAR(20) NOT NULL,                 -- ENTREE, SORTIE, RESERVATION, LIBERATION, AJUSTEMENT, RETOUR
     quantite        INT NOT NULL,
     dateMouvement   DATETIME NOT NULL,
     idOffre         BIGINT NOT NULL,
@@ -111,7 +111,7 @@ CREATE TABLE LignePanier (
 CREATE TABLE Commande (
     idCommande   BIGINT PRIMARY KEY AUTO_INCREMENT,
     dateCreation DATETIME NOT NULL,                       -- RG-06 (expiration 15 min)
-    statut       VARCHAR(20) NOT NULL DEFAULT 'EN_ATTENTE',
+    statut       VARCHAR(20) NOT NULL DEFAULT 'EN_ATTENTE',   -- EN_ATTENTE, PAYEE, LIVREE, ANNULEE, EXPIREE, REMBOURSEE
     total        DECIMAL(12,2) NOT NULL,
     idClient     BIGINT NOT NULL,
     idAdresse    BIGINT NOT NULL,
@@ -121,7 +121,7 @@ CREATE TABLE Commande (
 
 CREATE TABLE SousCommande (
     idSousCommande BIGINT PRIMARY KEY AUTO_INCREMENT,
-    statut         VARCHAR(20) NOT NULL DEFAULT 'EN_ATTENTE',   -- RG-13
+    statut         VARCHAR(20) NOT NULL DEFAULT 'EN_ATTENTE',   -- EN_ATTENTE, CONFIRMEE, LIVREE, ANNULEE, EXPIREE, REMBOURSEE
     sousTotal      DECIMAL(12,2) NOT NULL,
     commission     DECIMAL(12,2) NOT NULL,
     netVendeur     DECIMAL(12,2) NOT NULL,
@@ -171,7 +171,7 @@ CREATE TABLE Expedition (
 
 CREATE TABLE EvenementSuivi (
     idEvenement    BIGINT PRIMARY KEY AUTO_INCREMENT,
-    typeEvenement  VARCHAR(20) NOT NULL,                  -- PREPAREE, EXPEDIEE, EN_TRANSIT...
+    typeEvenement  VARCHAR(20) NOT NULL,                  -- PREPAREE, EXPEDIEE, EN_TRANSIT, LIVREE
     dateHeure      DATETIME NOT NULL,
     idExpedition   BIGINT NOT NULL,
     FOREIGN KEY (idExpedition) REFERENCES Expedition(idExpedition) ON DELETE CASCADE
@@ -187,3 +187,9 @@ CREATE TABLE Avis (
     FOREIGN KEY (idLigne)       REFERENCES LigneCommande(idLigne),
     FOREIGN KEY (idUtilisateur) REFERENCES Utilisateur(idUtilisateur)
 );
+-- Index utilisés pour accélérer la recherche et l'affichage des commandes.
+CREATE INDEX idx_offre_recherche ON Offre (active, idBoutique, idProduit, etat, prix);
+CREATE INDEX idx_commande_client ON Commande (idClient, statut, dateCreation);
+CREATE INDEX idx_commande_expiration ON Commande (statut, dateCreation);
+CREATE INDEX idx_souscommande_boutique ON SousCommande (idBoutique, statut);
+CREATE INDEX idx_evenement_expedition ON EvenementSuivi (idExpedition, dateHeure);

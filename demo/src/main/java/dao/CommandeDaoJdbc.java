@@ -465,6 +465,90 @@ public class CommandeDaoJdbc {
         return commandes;
     }
 
+    /** Détails lisibles d'une commande appartenant au client connecté. */
+    public List<String> detailsCommandeClient(long idClient, long idCommande) throws SQLException {
+        List<String> lignes = new ArrayList<>();
+        String entete = "SELECT c.idCommande, c.dateCreation, c.statut, c.total, "
+                + "u.nom, a.rue, a.ville FROM Commande c "
+                + "JOIN Utilisateur u ON u.idUtilisateur = c.idClient "
+                + "JOIN Adresse a ON a.idAdresse = c.idAdresse "
+                + "WHERE c.idCommande = ? AND c.idClient = ?";
+        try (Connection connexion = DBConnection.getConnection();
+             PreparedStatement requete = connexion.prepareStatement(entete)) {
+            requete.setLong(1, idCommande);
+            requete.setLong(2, idClient);
+            try (ResultSet resultat = requete.executeQuery()) {
+                if (!resultat.next()) throw new SQLException("Commande introuvable.");
+                lignes.add("Commande n° " + resultat.getLong("idCommande"));
+                lignes.add("Date : " + resultat.getTimestamp("dateCreation"));
+                lignes.add("Statut : " + resultat.getString("statut"));
+                lignes.add("Client : " + resultat.getString("nom"));
+                lignes.add("Livraison : " + resultat.getString("rue") + ", " + resultat.getString("ville"));
+                lignes.add("Total : " + resultat.getBigDecimal("total") + " FCFA");
+            }
+        }
+        String details = "SELECT p.nom, b.nom AS boutique, lc.quantite, lc.prixUnitaire "
+                + "FROM LigneCommande lc JOIN SousCommande sc ON sc.idSousCommande = lc.idSousCommande "
+                + "JOIN Offre o ON o.idOffre = lc.idOffre JOIN Produit p ON p.idProduit = o.idProduit "
+                + "JOIN Boutique b ON b.idBoutique = sc.idBoutique WHERE sc.idCommande = ? "
+                + "ORDER BY b.nom, p.nom";
+        try (Connection connexion = DBConnection.getConnection();
+             PreparedStatement requete = connexion.prepareStatement(details)) {
+            requete.setLong(1, idCommande);
+            try (ResultSet resultat = requete.executeQuery()) {
+                lignes.add(""); lignes.add("ARTICLES");
+                while (resultat.next()) {
+                    lignes.add(resultat.getString("nom") + " | boutique "
+                            + resultat.getString("boutique") + " | quantité "
+                            + resultat.getInt("quantite") + " | prix unitaire "
+                            + resultat.getBigDecimal("prixUnitaire") + " FCFA");
+                }
+            }
+        }
+        return lignes;
+    }
+
+    /** Détails d'une sous-commande appartenant à la boutique du vendeur connecté. */
+    public List<String> detailsSousCommandeVendeur(long idVendeur, long idSousCommande)
+            throws SQLException {
+        List<String> lignes = new ArrayList<>();
+        String entete = "SELECT sc.idSousCommande, sc.idCommande, sc.statut, sc.sousTotal, "
+                + "sc.commission, sc.netVendeur, b.nom AS boutique FROM SousCommande sc "
+                + "JOIN Boutique b ON b.idBoutique = sc.idBoutique "
+                + "WHERE sc.idSousCommande = ? AND b.idUtilisateur = ?";
+        try (Connection connexion = DBConnection.getConnection();
+             PreparedStatement requete = connexion.prepareStatement(entete)) {
+            requete.setLong(1, idSousCommande);
+            requete.setLong(2, idVendeur);
+            try (ResultSet resultat = requete.executeQuery()) {
+                if (!resultat.next()) throw new SQLException("Sous-commande introuvable.");
+                lignes.add("Sous-commande n° " + resultat.getLong("idSousCommande"));
+                lignes.add("Commande principale n° " + resultat.getLong("idCommande"));
+                lignes.add("Boutique : " + resultat.getString("boutique"));
+                lignes.add("Statut : " + resultat.getString("statut"));
+                lignes.add("Total : " + resultat.getBigDecimal("sousTotal") + " FCFA");
+                lignes.add("Commission : " + resultat.getBigDecimal("commission") + " FCFA");
+                lignes.add("Net vendeur : " + resultat.getBigDecimal("netVendeur") + " FCFA");
+            }
+        }
+        String details = "SELECT p.nom, lc.quantite, lc.prixUnitaire FROM LigneCommande lc "
+                + "JOIN Offre o ON o.idOffre = lc.idOffre JOIN Produit p ON p.idProduit = o.idProduit "
+                + "WHERE lc.idSousCommande = ? ORDER BY p.nom";
+        try (Connection connexion = DBConnection.getConnection();
+             PreparedStatement requete = connexion.prepareStatement(details)) {
+            requete.setLong(1, idSousCommande);
+            try (ResultSet resultat = requete.executeQuery()) {
+                lignes.add(""); lignes.add("ARTICLES");
+                while (resultat.next()) {
+                    lignes.add(resultat.getString("nom") + " | quantité "
+                            + resultat.getInt("quantite") + " | prix unitaire "
+                            + resultat.getBigDecimal("prixUnitaire") + " FCFA");
+                }
+            }
+        }
+        return lignes;
+    }
+
     private void enregistrerMouvement(Connection connexion, long idOffre,
             String type, int quantite) throws SQLException {
         String sql = "INSERT INTO MouvementStock (typeMouvement, quantite, dateMouvement, idOffre) "

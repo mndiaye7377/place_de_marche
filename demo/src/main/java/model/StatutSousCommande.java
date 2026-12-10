@@ -7,5 +7,7 @@ public enum StatutSousCommande {
     EN_PREPARATION,
     EXPEDIEE,
     LIVREE,
-    ANNULEE
+    ANNULEE,
+    EXPIREE,
+    REMBOURSEE
 }

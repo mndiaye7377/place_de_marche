@@ -30,6 +30,19 @@ public class RechercheService {
                 prixMinimum, prixMaximum, etat, marque);
     }
 
+    /** Recherche publique : le visiteur peut consulter les offres sans compte. */
+    public List<String> rechercherVisiteur(String motCle, Long idCategorie,
+            java.math.BigDecimal prixMinimum, java.math.BigDecimal prixMaximum,
+            String etat, String marque) throws SQLException {
+        return dao.rechercherOffres(motCle, idCategorie, prixMinimum,
+                prixMaximum, etat, marque);
+    }
+
+    /** Les filtres du catalogue sont aussi visibles sans compte. */
+    public List<String> facettesVisiteur() throws SQLException {
+        return dao.facettesRecherche();
+    }
+
     public List<String> facettes(Utilisateur utilisateur) throws SQLException {
         verifierConnexion(utilisateur);
         return dao.facettesRecherche();

@@ -1,8 +1,9 @@
 package model;
 
-/** Types d'événements indiqués dans le schéma de la base de données. */
+/** États possibles d'un colis pendant son transport. */
 public enum TypeEvenement {
     PREPAREE,
     EXPEDIEE,
-    EN_TRANSIT
+    EN_TRANSIT,
+    LIVREE
 }

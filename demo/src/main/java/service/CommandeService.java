@@ -44,6 +44,17 @@ public class CommandeService {
         return dao.commandesVendeur(vendeur.getId());
     }
 
+    public List<String> detailsCommande(Utilisateur client, long idCommande) throws SQLException {
+        verifierClient(client);
+        return dao.detailsCommandeClient(client.getId(), idCommande);
+    }
+
+    public List<String> detailsSousCommande(Utilisateur vendeur, long idSousCommande)
+            throws SQLException {
+        verifierVendeur(vendeur);
+        return dao.detailsSousCommandeVendeur(vendeur.getId(), idSousCommande);
+    }
+
     /** À appeler régulièrement pour annuler les commandes non payées après 15 minutes. */
     public int expirerCommandes() throws SQLException {
         return dao.expirerCommandes();

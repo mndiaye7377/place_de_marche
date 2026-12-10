@@ -3,33 +3,33 @@ package model;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+/** Une ligne d'une commande : quantité, prix et taux de commission conservés. */
 public class LigneCommande {
     private long id;
     private int quantite;
-    private BigDecimal tauxCommission;
-    //
-    private BigDecimal quantiteBigDecimal;
-    private BigDecimal divisor = new BigDecimal(100);
-    //
     private BigDecimal prixUnitaire;
+    private BigDecimal tauxCommission;
 
-    public BigDecimal commission() {
-        return prixUnitaire.multiply(quantiteBigDecimal).divide(divisor, 2, RoundingMode.HALF_UP);
-    }
-
-    public LigneCommande(long id, int quantite, BigDecimal prixUnitaire, BigDecimal tauxCommission) {
+    public LigneCommande(long id, int quantite, BigDecimal prixUnitaire,
+            BigDecimal tauxCommission) {
         this.id = id;
         this.quantite = quantite;
         this.prixUnitaire = prixUnitaire;
         this.tauxCommission = tauxCommission;
-        this.quantiteBigDecimal = new BigDecimal(quantite);
+    }
+
+    /** Calcule la commission de cette ligne, en FCFA. */
+    public BigDecimal commission() {
+        return prixUnitaire.multiply(BigDecimal.valueOf(quantite))
+                .multiply(tauxCommission)
+                .setScale(2, RoundingMode.HALF_UP);
     }
 
     public long getId() {
         return id;
     }
 
-    public void setId(long id){
+    public void setId(long id) {
         this.id = id;
     }
 
@@ -37,7 +37,7 @@ public class LigneCommande {
         return quantite;
     }
 
-    public void setQuantite(int quantite){
+    public void setQuantite(int quantite) {
         this.quantite = quantite;
     }
 
@@ -45,7 +45,7 @@ public class LigneCommande {
         return prixUnitaire;
     }
 
-    public void setPrixUnitaire(BigDecimal prixUnitaire){
+    public void setPrixUnitaire(BigDecimal prixUnitaire) {
         this.prixUnitaire = prixUnitaire;
     }
 
@@ -53,7 +53,7 @@ public class LigneCommande {
         return tauxCommission;
     }
 
-    public void setTauxCommission(BigDecimal tauxCommission){
+    public void setTauxCommission(BigDecimal tauxCommission) {
         this.tauxCommission = tauxCommission;
     }
 }

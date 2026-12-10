@@ -6,5 +6,6 @@ public enum TypeMouvement {
     SORTIE,
     RESERVATION,
     LIBERATION,
-    AJUSTEMENT
+    AJUSTEMENT,
+    RETOUR
 }
