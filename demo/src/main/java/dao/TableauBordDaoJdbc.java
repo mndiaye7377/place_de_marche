@@ -18,7 +18,7 @@ public class TableauBordDaoJdbc {
             lignes.add("SOUS-COMMANDES À TRAITER");
             String commandes = "SELECT sc.idSousCommande, sc.statut, sc.sousTotal "
                     + "FROM SousCommande sc JOIN Boutique b ON b.idBoutique = sc.idBoutique "
-                    + "WHERE b.idUtilisateur = ? AND sc.statut IN ('CONFIRMEE','EN_PREPARATION') "
+                    + "WHERE b.idUtilisateur = ? AND sc.statut IN ('PAYEE','EN_PREPARATION') "
                     + "ORDER BY sc.idSousCommande DESC";
             try (PreparedStatement requete = connexion.prepareStatement(commandes)) {
                 requete.setLong(1, idVendeur);

@@ -44,6 +44,14 @@ public class CatalogueService {
         return dao.produits();
     }
 
+    /** Fiche produit publique : aucun compte n'est nécessaire pour la consulter. */
+    public List<String> consulterProduit(long idProduit) throws SQLException {
+        if (idProduit <= 0) {
+            throw new IllegalArgumentException("L'identifiant du produit est invalide.");
+        }
+        return dao.consulterProduit(idProduit);
+    }
+
     private void verifierUtilisateurConnecte(Utilisateur utilisateur) {
         if (utilisateur == null || utilisateur.getId() == null) {
             throw new SecurityException("Connectez-vous pour consulter le catalogue.");

@@ -36,7 +36,7 @@ public class ExpeditionDaoJdbc {
                         statut = resultat.getString("statut");
                     }
                 }
-                if (!"CONFIRMEE".equals(statut) && !"EN_PREPARATION".equals(statut)) {
+                if (!"PAYEE".equals(statut) && !"EN_PREPARATION".equals(statut)) {
                     throw new SQLException("Cette sous-commande n'est pas encore payée.");
                 }
 
@@ -97,14 +97,32 @@ public class ExpeditionDaoJdbc {
                     }
                 }
 
-                if (type == model.TypeEvenement.EXPEDIEE && !"EN_PREPARATION".equals(statutActuel)) {
+                String dernierEvenement = null;
+                try (PreparedStatement requete = connexion.prepareStatement(
+                        "SELECT typeEvenement FROM EvenementSuivi WHERE idExpedition = ? "
+                        + "ORDER BY dateHeure DESC, idEvenement DESC LIMIT 1")) {
+                    requete.setLong(1, idExpedition);
+                    try (ResultSet resultat = requete.executeQuery()) {
+                        if (resultat.next()) {
+                            dernierEvenement = resultat.getString("typeEvenement");
+                        }
+                    }
+                }
+
+                if (type == model.TypeEvenement.EXPEDIEE
+                        && (!"EN_PREPARATION".equals(statutActuel)
+                        || !"PREPAREE".equals(dernierEvenement))) {
                     throw new SQLException("Le colis doit être préparé avant son expédition.");
                 }
-                if (type == model.TypeEvenement.EN_TRANSIT && !"EXPEDIEE".equals(statutActuel)) {
+                if (type == model.TypeEvenement.EN_TRANSIT
+                        && (!"EXPEDIEE".equals(statutActuel)
+                        || !"EXPEDIEE".equals(dernierEvenement))) {
                     throw new SQLException("Le colis doit être expédié avant le transport.");
                 }
                 if (type == model.TypeEvenement.LIVREE
-                        && !"EXPEDIEE".equals(statutActuel)) {
+                        && (!"EXPEDIEE".equals(statutActuel)
+                        || !("EXPEDIEE".equals(dernierEvenement)
+                        || "EN_TRANSIT".equals(dernierEvenement)))) {
                     throw new SQLException("Le colis doit être expédié avant d'être livré.");
                 }
 

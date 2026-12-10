@@ -18,6 +18,13 @@ public class PaiementService {
         dao.simulerPaiement(client.getId(), idCommande, paiementAccepte);
     }
 
+    public void payer(Utilisateur client, long idCommande, boolean paiementAccepte,
+            String idTransaction) throws SQLException {
+        verifierClient(client);
+        commandes.expirerCommandes();
+        dao.simulerPaiement(client.getId(), idCommande, paiementAccepte, idTransaction);
+    }
+
     public long rembourser(Utilisateur client, long idCommande) throws SQLException {
         verifierClient(client);
         return dao.rembourserCommande(client.getId(), idCommande);

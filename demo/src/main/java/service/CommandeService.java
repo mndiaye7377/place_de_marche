@@ -1,6 +1,7 @@
 package service;
 
 import dao.CommandeDaoJdbc;
+import dao.PaiementDaoJdbc;
 import java.sql.SQLException;
 import java.util.List;
 import model.Role;
@@ -19,7 +20,14 @@ public class CommandeService {
     public void annuler(Utilisateur client, long idCommande) throws SQLException {
         verifierClient(client);
         dao.expirerCommandes();
-        dao.annulerCommande(client.getId(), idCommande);
+        String statut = dao.statutCommande(client.getId(), idCommande);
+        if ("EN_ATTENTE".equals(statut)) {
+            dao.annulerCommande(client.getId(), idCommande);
+        } else if ("PAYEE".equals(statut) || "EN_PREPARATION".equals(statut)) {
+            new PaiementDaoJdbc().rembourserCommande(client.getId(), idCommande);
+        } else {
+            throw new SQLException("Cette commande ne peut plus être annulée.");
+        }
     }
 
     public long ajouterAdresse(Utilisateur client, String rue, String ville)

@@ -17,9 +17,62 @@ public class PaiementDaoJdbc {
 
     public void simulerPaiement(long idClient, long idCommande, boolean paiementAccepte)
             throws SQLException {
+        simulerPaiement(idClient, idCommande, paiementAccepte, "SIM-COMMANDE-" + idCommande);
+    }
+
+    /**
+     * Le même identifiant de transaction ne peut produire les effets du paiement qu'une fois.
+     * Un paiement refusé peut être retenté avec le même identifiant.
+     */
+    public void simulerPaiement(long idClient, long idCommande, boolean paiementAccepte,
+            String idTransaction) throws SQLException {
+        if (idTransaction == null || idTransaction.isBlank()) {
+            throw new IllegalArgumentException("L'identifiant de transaction est obligatoire.");
+        }
+
         try (Connection connexion = DBConnection.getConnection()) {
             connexion.setAutoCommit(false);
             try {
+                // Verrouiller d'abord la commande : deux confirmations simultanées
+                // concernant la même commande seront ainsi traitées l'une après l'autre.
+                String verrouCommande = "SELECT idCommande FROM Commande "
+                        + "WHERE idCommande = ? AND idClient = ? FOR UPDATE";
+                try (PreparedStatement requete = connexion.prepareStatement(verrouCommande)) {
+                    requete.setLong(1, idCommande);
+                    requete.setLong(2, idClient);
+                    try (ResultSet resultat = requete.executeQuery()) {
+                        if (!resultat.next()) {
+                            throw new SQLException("Commande introuvable.");
+                        }
+                    }
+                }
+
+                Long idPaiementExistant = null;
+                String statutExistant = null;
+                long commandeExistante = -1;
+                String rechercherTransaction = "SELECT idPaiement, idCommande, statut "
+                        + "FROM Paiement WHERE idTransaction = ? FOR UPDATE";
+                try (PreparedStatement requete = connexion.prepareStatement(rechercherTransaction)) {
+                    requete.setString(1, idTransaction.trim());
+                    try (ResultSet resultat = requete.executeQuery()) {
+                        if (resultat.next()) {
+                            idPaiementExistant = resultat.getLong("idPaiement");
+                            commandeExistante = resultat.getLong("idCommande");
+                            statutExistant = resultat.getString("statut");
+                        }
+                    }
+                }
+
+                if (idPaiementExistant != null) {
+                    if (commandeExistante != idCommande) {
+                        throw new SQLException("Cet identifiant de transaction est déjà utilisé.");
+                    }
+                    if ("VALIDE".equals(statutExistant) || "REMBOURSE".equals(statutExistant)) {
+                        connexion.commit();
+                        return;
+                    }
+                }
+
                 verifierCommandeEnAttente(connexion, idClient, idCommande);
 
                 java.math.BigDecimal montant;
@@ -27,22 +80,34 @@ public class PaiementDaoJdbc {
                         "SELECT total FROM Commande WHERE idCommande = ? FOR UPDATE")) {
                     requete.setLong(1, idCommande);
                     try (ResultSet resultat = requete.executeQuery()) {
-                        resultat.next();
+                        if (!resultat.next()) {
+                            throw new SQLException("Commande introuvable.");
+                        }
                         montant = resultat.getBigDecimal("total");
                     }
                 }
 
-                String statutPaiement = paiementAccepte ? "VALIDE" : "ECHOUE";
-                String transaction = "SIM-" + idCommande + "-" + System.currentTimeMillis();
-                String sqlPaiement = "INSERT INTO Paiement "
-                        + "(idTransaction, montant, statut, datePaiement, idCommande) "
-                        + "VALUES (?, ?, ?, NOW(), ?)";
-                try (PreparedStatement requete = connexion.prepareStatement(sqlPaiement)) {
-                    requete.setString(1, transaction);
-                    requete.setBigDecimal(2, montant);
-                    requete.setString(3, statutPaiement);
-                    requete.setLong(4, idCommande);
-                    requete.executeUpdate();
+                String nouveauStatut = paiementAccepte ? "VALIDE" : "ECHOUE";
+                if (idPaiementExistant == null) {
+                    String sqlPaiement = "INSERT INTO Paiement "
+                            + "(idTransaction, montant, statut, datePaiement, idCommande) "
+                            + "VALUES (?, ?, ?, NOW(), ?)";
+                    try (PreparedStatement requete = connexion.prepareStatement(sqlPaiement)) {
+                        requete.setString(1, idTransaction.trim());
+                        requete.setBigDecimal(2, montant);
+                        requete.setString(3, nouveauStatut);
+                        requete.setLong(4, idCommande);
+                        requete.executeUpdate();
+                    }
+                } else {
+                    try (PreparedStatement requete = connexion.prepareStatement(
+                            "UPDATE Paiement SET montant = ?, statut = ?, datePaiement = NOW() "
+                            + "WHERE idPaiement = ?")) {
+                        requete.setBigDecimal(1, montant);
+                        requete.setString(2, nouveauStatut);
+                        requete.setLong(3, idPaiementExistant);
+                        requete.executeUpdate();
+                    }
                 }
 
                 if (paiementAccepte) {
@@ -53,7 +118,7 @@ public class PaiementDaoJdbc {
                         requete.executeUpdate();
                     }
                     try (PreparedStatement requete = connexion.prepareStatement(
-                            "UPDATE SousCommande SET statut = 'CONFIRMEE' WHERE idCommande = ?")) {
+                            "UPDATE SousCommande SET statut = 'PAYEE' WHERE idCommande = ?")) {
                         requete.setLong(1, idCommande);
                         requete.executeUpdate();
                     }
@@ -106,15 +171,14 @@ public class PaiementDaoJdbc {
                     }
                 }
 
-                String compterExpeditions = "SELECT COUNT(*) FROM Expedition e "
-                        + "JOIN SousCommande sc ON sc.idSousCommande = e.idSousCommande "
-                        + "WHERE sc.idCommande = ?";
+                String compterExpeditions = "SELECT COUNT(*) FROM SousCommande "
+                        + "WHERE idCommande = ? AND statut IN ('EXPEDIEE', 'LIVREE')";
                 try (PreparedStatement requete = connexion.prepareStatement(compterExpeditions)) {
                     requete.setLong(1, idCommande);
                     try (ResultSet resultat = requete.executeQuery()) {
                         resultat.next();
                         if (resultat.getInt(1) > 0) {
-                            throw new SQLException("Le remboursement automatique est possible avant l'expédition.");
+                            throw new SQLException("Une sous-commande a déjà été expédiée.");
                         }
                     }
                 }

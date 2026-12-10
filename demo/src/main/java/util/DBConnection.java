@@ -28,10 +28,10 @@ public final class DBConnection {
     }
 
     public static Connection getConnection() throws SQLException {
-        String url = CONFIGURATION.getProperty(
-                "db.url", "jdbc:mysql://localhost:3306/marche");
-        String utilisateur = CONFIGURATION.getProperty("db.user", "root");
-        String motDePasse = CONFIGURATION.getProperty("db.password", "");
+        String url = System.getProperty("db.url", CONFIGURATION.getProperty(
+                "db.url", "jdbc:mysql://localhost:3306/marche"));
+        String utilisateur = System.getProperty("db.user", CONFIGURATION.getProperty("db.user", "root"));
+        String motDePasse = System.getProperty("db.password", CONFIGURATION.getProperty("db.password", ""));
 
         return DriverManager.getConnection(url, utilisateur, motDePasse);
     }

@@ -210,8 +210,14 @@ public final class Application {
         private static final int TAILLE_PAGE = 10;
         private final JTextArea resultats = new JTextArea();
         private final JLabel pageTexte = new JLabel("Page 0 / 0", SwingConstants.CENTER);
-        private List<String> offres = new java.util.ArrayList<>();
         private int page = 0;
+        private int totalOffres = 0;
+        private String motCle = "";
+        private Long idCategorie;
+        private BigDecimal prixMinimum;
+        private BigDecimal prixMaximum;
+        private String etat = "";
+        private String marque = "";
 
         VisiteurFrame() {
             setTitle("Place de marché - Visiteur");
@@ -248,7 +254,7 @@ public final class Application {
             JButton suivant = new JButton("Suivant");
             precedent.addActionListener(e -> { if (page > 0) { page--; afficherPage(); } });
             suivant.addActionListener(e -> {
-                if ((page + 1) * TAILLE_PAGE < offres.size()) { page++; afficherPage(); }
+                if ((page + 1) * TAILLE_PAGE < totalOffres) { page++; afficherPage(); }
             });
             navigation.add(precedent);
             navigation.add(pageTexte);
@@ -272,7 +278,12 @@ public final class Application {
         private void rechercher() {
             try {
                 String mot = demanderTexte(this, "Nom du produit (facultatif)");
-                offres = recherche.rechercherVisiteur(mot, null, null, null, null, null);
+                motCle = mot == null ? "" : mot;
+                idCategorie = null;
+                prixMinimum = null;
+                prixMaximum = null;
+                etat = "";
+                marque = "";
                 page = 0;
                 afficherPage();
             } catch (Exception erreur) { afficherErreur(this, erreur); }
@@ -285,24 +296,32 @@ public final class Application {
                 String maximum = demanderTexte(this, "Prix maximum (facultatif)");
                 String etat = demanderTexte(this, "État : NEUF ou OCCASION (facultatif)");
                 String marque = demanderTexte(this, "Marque (facultatif)");
-                Long idCategorie = categorie == null || categorie.isBlank() ? null : Long.valueOf(categorie);
-                BigDecimal prixMin = minimum == null || minimum.isBlank() ? null : new BigDecimal(minimum);
-                BigDecimal prixMax = maximum == null || maximum.isBlank() ? null : new BigDecimal(maximum);
-                offres = recherche.rechercherVisiteur(null, idCategorie, prixMin, prixMax, etat, marque);
+                motCle = "";
+                idCategorie = categorie == null || categorie.isBlank() ? null : Long.valueOf(categorie);
+                prixMinimum = minimum == null || minimum.isBlank() ? null : new BigDecimal(minimum);
+                prixMaximum = maximum == null || maximum.isBlank() ? null : new BigDecimal(maximum);
+                this.etat = etat == null ? "" : etat;
+                this.marque = marque == null ? "" : marque;
                 page = 0;
                 afficherPage();
             } catch (Exception erreur) { afficherErreur(this, erreur); }
         }
 
         private void afficherPage() {
-            int debut = page * TAILLE_PAGE;
-            int fin = Math.min(debut + TAILLE_PAGE, offres.size());
-            List<String> lignes = debut >= offres.size()
-                    ? java.util.Collections.emptyList() : offres.subList(debut, fin);
-            resultats.setText(lignes.isEmpty() ? "Aucune offre trouvée."
-                    : String.join("\n", lignes));
-            int totalPages = Math.max(1, (offres.size() + TAILLE_PAGE - 1) / TAILLE_PAGE);
-            pageTexte.setText("Page " + (page + 1) + " / " + totalPages);
+            try {
+                List<String> lignes = recherche.rechercherVisiteur(
+                        motCle, idCategorie, prixMinimum, prixMaximum,
+                        etat, marque, page, TAILLE_PAGE);
+                totalOffres = recherche.compterOffresVisiteur(
+                        motCle, idCategorie, prixMinimum, prixMaximum, etat, marque);
+                resultats.setText(lignes.isEmpty() ? "Aucune offre trouvée."
+                        : String.join("\n", lignes));
+                int totalPages = Math.max(1, (totalOffres + TAILLE_PAGE - 1) / TAILLE_PAGE);
+                pageTexte.setText("Page " + (page + 1) + " / " + totalPages
+                        + " - " + totalOffres + " offre(s)");
+            } catch (Exception erreur) {
+                afficherErreur(this, erreur);
+            }
         }
     }
 

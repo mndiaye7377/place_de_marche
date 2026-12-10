@@ -113,7 +113,7 @@ public class CommandeDaoJdbc {
         List<LignePourCommande> lignes = new ArrayList<>();
         String sql = "SELECT o.idOffre, o.idBoutique, o.prix, o.stockPhysique, "
                 + "o.stockReserve, o.active, o.etat, lp.quantite, b.statut AS statutBoutique, "
-                + "COALESCE(c.tauxCommission, b.tauxCommission, "
+                + "COALESCE(b.tauxCommission, c.tauxCommission, "
                 + "(SELECT tauxCommissionDefaut FROM ParametrePlateforme ORDER BY idParametre LIMIT 1), 0.1000) AS taux "
                 + "FROM Panier pa JOIN LignePanier lp ON lp.idPanier = pa.idPanier "
                 + "JOIN Offre o ON o.idOffre = lp.idOffre "
@@ -205,6 +205,22 @@ public class CommandeDaoJdbc {
     // -----------------------------------------------------------------
     // Annulation et expiration des commandes
     // -----------------------------------------------------------------
+
+    /** Retourne le statut d'une commande appartenant au client connecté. */
+    public String statutCommande(long idClient, long idCommande) throws SQLException {
+        String sql = "SELECT statut FROM Commande WHERE idCommande = ? AND idClient = ?";
+        try (Connection connexion = DBConnection.getConnection();
+             PreparedStatement requete = connexion.prepareStatement(sql)) {
+            requete.setLong(1, idCommande);
+            requete.setLong(2, idClient);
+            try (ResultSet resultat = requete.executeQuery()) {
+                if (resultat.next()) {
+                    return resultat.getString("statut");
+                }
+            }
+        }
+        throw new SQLException("Commande introuvable.");
+    }
 
     public void annulerCommande(long idClient, long idCommande) throws SQLException {
         try (Connection connexion = DBConnection.getConnection()) {

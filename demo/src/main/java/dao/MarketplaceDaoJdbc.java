@@ -226,6 +226,40 @@ public class MarketplaceDaoJdbc {
         return categories;
     }
 
+    /** Affiche une fiche produit et ses offres actives sans charger tout le catalogue. */
+    public List<String> consulterProduit(long idProduit) throws SQLException {
+        List<String> lignes = new ArrayList<>();
+        String sql = "SELECT p.nom, p.description, p.marque, c.nom AS categorie, "
+                + "o.prix, o.stockPhysique - o.stockReserve AS disponible, o.etat, b.nom AS boutique "
+                + "FROM Produit p JOIN Categorie c ON c.idCategorie = p.idCategorie "
+                + "LEFT JOIN Offre o ON o.idProduit = p.idProduit AND o.active = TRUE "
+                + "LEFT JOIN Boutique b ON b.idBoutique = o.idBoutique AND b.statut = 'VALIDEE' "
+                + "WHERE p.idProduit = ? ORDER BY b.nom";
+        try (Connection connexion = DBConnection.getConnection();
+             PreparedStatement requete = connexion.prepareStatement(sql)) {
+            requete.setLong(1, idProduit);
+            try (ResultSet resultat = requete.executeQuery()) {
+                while (resultat.next()) {
+                    String boutique = resultat.getString("boutique");
+                    if (boutique == null) {
+                        lignes.add(resultat.getString("nom") + " | "
+                                + resultat.getString("categorie") + " | aucune offre active");
+                    } else {
+                        lignes.add(resultat.getString("nom") + " | "
+                                + resultat.getString("categorie") + " | "
+                                + resultat.getString("marque") + " | " + boutique + " | "
+                                + resultat.getBigDecimal("prix") + " FCFA | stock "
+                                + resultat.getInt("disponible") + " | " + resultat.getString("etat"));
+                    }
+                }
+            }
+        }
+        if (lignes.isEmpty()) {
+            throw new SQLException("Ce produit n'existe pas.");
+        }
+        return lignes;
+    }
+
     public List<String> produits() throws SQLException {
         List<String> produits = new ArrayList<>();
         String sql = "SELECT p.idProduit, p.nom, c.nom AS nomCategorie "
