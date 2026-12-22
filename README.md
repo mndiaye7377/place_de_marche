@@ -4,6 +4,13 @@ Application de bureau Java qui permet à plusieurs vendeurs de proposer des prod
 
 Le projet utilise **Java 17**, **Swing**, **JDBC**, **Maven** et **MySQL 8**. Il n'utilise pas Spring, Hibernate, JPA ou une API REST.
 
+
+## 0. Interface repensée
+
+L'interface Swing a été entièrement réorganisée autour d'une charte bleu nuit / vert émeraude : écran de connexion dédié, navigation latérale, tableau de bord et espaces distincts selon les rôles Client, Vendeur et Administrateur. Les actions sont regroupées par activité métier (catalogue, panier, commandes, offres, boutiques, expéditions, commissions et documents).
+
+Les captures et le descriptif de la nouvelle interface sont disponibles dans `docs/INTERFACE-REPENSEE.md`. Pour lancer le projet depuis sa racine, utilisez `run.bat` sous Windows ou `./run.sh` sous Linux/macOS.
+
 ## 1. Fonctionnalités disponibles
 
 ### Comptes, boutiques et catalogue
